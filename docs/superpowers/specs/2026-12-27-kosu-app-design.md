@@ -56,6 +56,7 @@ Telefon yanında olduğu sürece adımları sayan, koşuları kaydeden bir iPhon
 | Koşuyor | Koşu modu açık |
 
 - Seviye toplam adımla artar. Seviye n'den n+1'e geçmek 10.000 × n adım ister. Günde 8.000 adımla seviye 5 yaklaşık 13 günde, seviye 10 yaklaşık 8 haftada gelir. **(Ö)**
+- Karakter bir güvercindir (27 Aralık 2026'da beş taslak arasından seçildi).
 - Görünüş seviye 5 ve 10'da değişir. **(Ö)**
 - Çizim kare kare 2D'dir. Eşyalar ayrı katmandır ve her karede baş, göz, boyun, sırt noktalarına yerleşir. Aynı kareler GIF'te de kullanılır.
 
@@ -144,7 +145,6 @@ Telefon yanında olduğu sürece adımları sayan, koşuları kaydeden bir iPhon
 
 ## Açık kalan
 
-- **Karakter ne olacak?** (hayvan, yaratık, insan...) Çizimleri belirler. Karar gelene kadar basit bir taslakla ilerlenebilir.
 - **Uygulamanın adı.** App Store'a kadar bekleyebilir.
 
 ## Yapımcıya bırakılan

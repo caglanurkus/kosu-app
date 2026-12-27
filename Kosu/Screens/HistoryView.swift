@@ -49,7 +49,7 @@ struct HistoryView: View {
         .alert("Koşu silinemedi", isPresented: $deleteFailed) {}
     }
 
-    private var tint: Color { CharacterPalette(stage: model.level.stage).body }
+    private var tint: Color { CharacterPalette(stage: model.level.stage).accent }
 
     private var empty: some View {
         VStack(spacing: 16) {

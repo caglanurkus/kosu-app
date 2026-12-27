@@ -79,7 +79,7 @@ private struct CelebrationView: View {
     }
 
     private static let night = Color(red: 0.06, green: 0.07, blue: 0.10)
-    private var tint: Color { CharacterPalette(stage: model.level.stage).body }
+    private var tint: Color { CharacterPalette(stage: model.level.stage).accent }
 
     private var buttons: some View {
         VStack(spacing: 12) {
