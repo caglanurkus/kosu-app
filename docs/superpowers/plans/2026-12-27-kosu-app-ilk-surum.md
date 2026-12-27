@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Adımla yaşayan karakteri, koşu kaydı, 8 rozeti ve paylaşılabilir koşu GIF'i olan, tamamen telefonda çalışan bir iPhone uygulaması.
+**Goal:** Adımla yaşayan karakteri, koşu kaydı ve istatistikleri, 16 rozeti, 3D harita turu ve paylaşılabilir koşu GIF'i olan, tamamen telefonda çalışan bir iPhone uygulaması.
 
 **Architecture:** Bütün hesaplar arayüzden bağımsız yerel bir Swift paketinde (`KosuKit`) durur ve Mac'te `swift test` ile denenir. `Kosu` uygulaması bu paketi sensörlere (Core Motion, Core Location) ve SwiftUI ekranlarına bağlar. Sensörler protokol arkasındadır, simülatörde sahteleri kullanılır.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - En düşük iOS 18. Paket ayrıca `.macOS(.v15)` destekler, yalnızca testler için.
-- Dış paket yok. Sunucu, üyelik ve ağ isteği yok.
+- Dış paket yok. Sunucu ve üyelik yok. Ağ yalnızca MapKit harita görüntüsü için kullanılır.
 - Arayüz metinleri Türkçe, kod adları İngilizce.
 - GPS yalnızca koşu sırasında açık. Yalnızca "Uygulama kullanılırken" konum izni istenir.
 - Karakter ölmez; seviye, rozet ve eşya geri alınmaz.
@@ -23,7 +23,7 @@
 ## Review Focus
 
 1. **Kırmızı ışıkta beklemek:** GPS titremesi mesafeyi artırmamalı (Task 4).
-2. **Duraklatıp başka yerde devam etmek:** aradaki yol mesafeye eklenmemeli, rotada çizgi olmamalı (Task 4, 8).
+2. **Duraklatıp başka yerde devam etmek:** aradaki yol mesafeye eklenmemeli, rotada çizgi olmamalı (Task 4, 9).
 3. **7 günlük sınırdaki gün:** telefon o günün yalnızca bir kısmını verirse kayıtlı toplam düşmemeli (Task 2).
 4. **Koşu ortasında uygulamanın kapanması:** koşu kaybolmamalı, kapalı geçen süre koşuya eklenmemeli (Task 5).
 5. **Bugünün hedefi henüz dolmamışken:** dünkü seri bozulmuş sayılmamalı (Task 7).
@@ -164,11 +164,11 @@ struct CharacterView: View { init(mood: Mood, stage: Int, items: [ItemSlot: Stri
 
 **Interfaces — Produces:**
 ```swift
-public struct TrackPoint: Codable, Equatable, Sendable { latitude, longitude, horizontalAccuracy: Double; timestamp: Date; segment: Int }
+public struct TrackPoint: Codable, Equatable, Sendable { latitude, longitude, altitude, horizontalAccuracy: Double; timestamp: Date; segment: Int }
 public struct RunTracker: Codable, Sendable {
   public init(startedAt: Date)
   public private(set) var points: [TrackPoint]; distanceMeters: Double; isPaused: Bool
-  @discardableResult public mutating func add(latitude: Double, longitude: Double, accuracy: Double, at: Date) -> Bool
+  @discardableResult public mutating func add(latitude: Double, longitude: Double, altitude: Double, accuracy: Double, at: Date) -> Bool
   public mutating func pause(at: Date); public mutating func resume(at: Date)
   public func activeDuration(at: Date) -> TimeInterval
   public func finish(at: Date, pedometerMeters: Double?) -> RunSummary
@@ -215,19 +215,29 @@ public struct RunDraftStore { init(fileURL: URL); func save(_: RunDraft) throws;
   - `runStoreRoundTripAndDelete`: kaydet, listele (yeniden eskiye), sil.
 - [ ] **Step 2:** Testler → FAIL. İki depoyu yaz. Testler → PASS.
 - [ ] **Step 3:** `LocationTracker`: `CLLocationManager`, `activityType = .fitness`, `kCLLocationAccuracyBest`, `allowsBackgroundLocationUpdates = true`, `pausesLocationUpdatesAutomatically = false`. Konum izni ilk koşuda istenir; duraklatınca ve bitince GPS kapanır, "Devam" ile yeniden açılır.
-- [ ] **Step 4:** `RunSession` taslağı 10 saniyede bir ve her duraklatmada kaydeder; bitince temizler. Koşu ekranı süre, mesafe, ortalama tempo ve koşan karakteri gösterir. "Bitir" onay ister.
+- [ ] **Step 4:** `RunSession` taslağı 10 saniyede bir ve her duraklatmada kaydeder; bitince temizler. Koşu ekranı süre, mesafe, ortalama tempo ve koşan karakteri koyu zeminde büyük rakamlarla gösterir. 3-2-1 geri sayımdan sonra başlar, her tam kilometrede kısa kutlama ve titreşim verir. "Bitir" onay ister.
 - [ ] **Step 5:** Özet ekranı: `isSaveable` değilse "Bu koşu kaydetmek için çok kısa" der ve kaydetmez. Tahmini mesafede "tahmini" yazar. Açılışta taslak varsa "Yarım kalan koşun var" sorusu: "Kaydet" / "Sil".
 - [ ] **Step 6:** Simülatörde `xcrun simctl location booted start --speed=3 <nokta> <nokta>` ile koşu yap; duraklat, devam et, bitir. Ayrıca koşu sırasında uygulamayı `simctl terminate` ile kapat ve yeniden aç. Beklenen: mesafe artar, kurtarma sorusu çıkar. Konum izni reddedilmiş halde de dene: koşu başlar, çökme olmaz.
 - [ ] **Step 7:** Commit: `feat: record runs in background with crash recovery`
 
-### Task 6: Geçmiş ve ayarlar
+### Task 6: Geçmiş, istatistikler ve ayarlar
 
 **Files:**
+- Create: `KosuKit/Sources/KosuCore/RunStats.swift`; Test: `KosuKit/Tests/KosuCoreTests/RunStatsTests.swift`
 - Create: `Kosu/Screens/{HistoryView,SettingsView}.swift`
 - Modify: `Kosu/Screens/HomeView.swift`
 
 **Interfaces — Consumes:** `RunStore.all()`, `RunStore.delete(id:)`, `StepSync.setGoal(_:today:)`
 
+**Interfaces — Produces:**
+```swift
+public struct Split: Equatable, Sendable { kilometer: Int; meters: Double; duration: TimeInterval }
+public enum RunStats { static func splits(_: RunSummary) -> [Split]
+  static func fastest(meters: Double, in: RunSummary) -> TimeInterval?   // koşu daha kısaysa ya da tahminiyse nil
+  static func weeklyMeters(_: [RunSummary], calendar: Calendar) -> [(weekStart: DayKey, meters: Double)] }
+```
+
+- [ ] **Step 0:** `RunStats` için önce testler: 2,5 km sabit tempoda 3 bölüm (sonuncusu 500 m); duraklatma km süresine girmez; tahmini koşu → boş; pazar 23.59 ve pazartesi 00.01 ayrı haftalara düşer. Özet ekranına Swift Charts ile tempo ve yükseklik grafiği, geçmişe haftalık km ve rekorlar eklenir.
 - [ ] **Step 1:** Geçmiş: tarih, mesafe, süre, tempo; satıra dokununca özet; kaydırarak silmede onay. Boşken "Henüz koşu yok. İlk koşunda karakterin de seninle gelir."
 - [ ] **Step 2:** Ayarlar: hedef (Task 3 ile aynı aralık), izin durumları ve Ayarlar bağlantısı, "Verilerin yalnızca bu telefonda durur; uygulamayı silersen onlar da silinir."
 - [ ] **Step 3:** Simülatörde koşu sil ve hedefi 10.000 yap. Beklenen: koşu listeden kalkar, ana ekran yeni hedefi gösterir, yeniden açınca ikisi de korunur.
@@ -245,8 +255,11 @@ public struct RunDraftStore { init(fileURL: URL); func save(_: RunDraft) throws;
 - Produces:
 ```swift
 public enum Badge: String, CaseIterable, Codable, Sendable {
-  case firstRun, run5k, run10k, streak7, streak30, earlyBird, steps20k, total100k
-  public var title: String; public var requirement: String; public var item: String; public var slot: ItemSlot
+  case firstRun, run1k, run5k, run10k, halfMarathon, marathon
+  case total10k, total50k, total100k, total250k, total500k, total1000k
+  case streak7, streak30, earlyBird, steps20k
+  public enum Tier { case bronze, silver, gold }; public var tier: Tier
+  public var title: String; public var requirement: String; public var item: (name: String, slot: ItemSlot)?   // eşyasız rozetlerde nil
   public static func earned(days: [DayRecord], runs: [RunSummary], calendar: Calendar) -> Set<Badge>
 }
 public struct Wardrobe: Codable, Equatable, Sendable { public private(set) var worn: [ItemSlot: Badge]
@@ -258,6 +271,8 @@ public struct Wardrobe: Codable, Equatable, Sendable { public private(set) var w
 
 - [ ] **Step 1:** Başarısız testler:
   - 4.999 m → `run5k` yok; 5.000 m → var. 10.000 m → `run5k` ve `run10k`.
+  - 21.097 m → `halfMarathon` yok, 21.098 m → var; 42.194 m → `marathon` yok, 42.195 m → var.
+  - Eşyasız rozet `Wardrobe.award` ile hiçbir yeri değiştirmez.
   - Toplam 99.999 m → `total100k` yok; 100.000 m → var.
   - 7 ardışık hedef günü → `streak7`; 6 gün + boş gün + 1 gün → yok; aradaki kayıtsız gün seriyi bozar.
   - Dün biten 7 günlük seri ve hedefi dolmamış bugün → `streak7` var.
@@ -266,12 +281,36 @@ public struct Wardrobe: Codable, Equatable, Sendable { public private(set) var w
   - `award` ikinci kez çağrılınca boş dizi döner; koşu silinip yeniden hesaplanınca rozet durur.
   - `Wardrobe`: atkı takılıyken madalya kazanılırsa atkı kalır; `toggle(.run10k)` madalyayı takar; bir daha `toggle` çıkarır.
 - [ ] **Step 2:** Testler → FAIL. Tipleri tasarımdaki rozet tablosuna göre yaz. Testler → PASS.
-- [ ] **Step 3:** Rozetler her `refresh()` ve koşu kaydından sonra hesaplanır. Yeni rozet, koşu özetinde ya da ana ekranda bir kez kutlanır.
-- [ ] **Step 4:** 8 eşyayı `CharacterView`'da ilgili noktalara çiz. Rozet ekranı: kazanılanlar renkli, kilitliler soluk ve şartıyla; kazanılana dokununca eşya takılır ya da çıkar.
+- [ ] **Step 3:** Rozetler her `refresh()` ve koşu kaydından sonra hesaplanır. Yeni rozet ve seviye atlama, koşu özetinde ya da ana ekranda özel sahneyle bir kez kutlanır.
+- [ ] **Step 4:** 10 eşyayı `CharacterView`'da ilgili noktalara çiz. Rozet ekranı: kazanılanlar renkli, kilitliler soluk ve şartıyla; kazanılana dokununca eşya takılır ya da çıkar.
 - [ ] **Step 5:** Simülatörde `-fakeSteps 20000` ile aç. Beklenen: "Bir günde 20.000 adım" rozeti bir kez kutlanır, roket çanta karakterin sırtında görünür, yeniden açınca kutlama tekrarlanmaz.
 - [ ] **Step 6:** Commit: `feat: badges that unlock character items`
 
-### Task 8: Koşu GIF'i ve videosu
+### Task 8: 3D harita turu
+
+**Files:**
+- Create: `KosuKit/Sources/KosuCore/FlyoverPath.swift`, `Kosu/Screens/FlyoverView.swift`
+- Modify: `Kosu/Screens/RunSummaryView.swift`
+- Test: `KosuKit/Tests/KosuCoreTests/FlyoverPathTests.swift`
+
+**Interfaces**
+- Consumes: `RunSummary`, `CharacterView`
+- Produces:
+```swift
+public struct FlyoverPath: Sendable {
+  public init?(points: [TrackPoint])            // çizilecek rota yoksa nil
+  public let duration: TimeInterval             // 15-40 sn, mesafeyle artar
+  public func state(at progress: Double) -> (latitude: Double, longitude: Double, heading: Double, distanceMeters: Double)
+}
+```
+
+- [ ] **Step 1:** Başarısız testler: ilk ve son nokta doğru; ilerleme mesafeye göre eşit; doğuya giden rotada yön 90° ± 1; dik dönüşte yön tek karede en fazla 10° değişir; 350° → 10° geçişi kısa yoldan olur; duraklatma boşluğunda mesafe artmaz; tek noktalı rota → `nil`.
+- [ ] **Step 2:** Testler → FAIL. `FlyoverPath`'i yaz. Testler → PASS.
+- [ ] **Step 3:** `FlyoverView`: gerçekçi arazili 3D `Map`, rota çizgisi, karakter `Annotation` olarak; kamera `MapCamera(distance: 600, pitch: 65)` ile izler. Oynat, durdur, atla. "Hareketi Azalt" açıksa rota kuşbakışı ve hareketsiz.
+- [ ] **Step 4:** İnternet yoksa sade rota çizgisine düş (`NWPathMonitor`).
+- [ ] **Step 5:** Simülatörde Task 5'teki koşuyla dene; interneti kapatarak bir kez daha dene. Commit: `feat: 3d flyover of the run`
+
+### Task 9: Koşu GIF'i ve videosu
 
 **Files:**
 - Create: `KosuKit/Sources/KosuCore/RouteShape.swift`, `KosuKit/Sources/KosuMedia/{GIFEncoder,VideoEncoder}.swift`, `Kosu/Share/{ShareCardView,ShareRenderer}.swift`
@@ -304,7 +343,7 @@ public enum VideoEncoder { public static func write(_ frames: [CGImage], frameDe
 - [ ] **Step 5:** Simülatörde Task 5'teki koşunun GIF'ini dışa aktar ve aç. Beklenen: rota çizilir, karakter ucunda ilerler, döngü akıcı, `ls -l` ile boyut 5 MB altında.
 - [ ] **Step 6:** Commit: `feat: share runs as gif or video`
 
-### Task 9: Son çizimler ve gerçek telefonda deneme
+### Task 10: Son çizimler ve gerçek telefonda deneme
 
 **Files:**
 - Modify: `Kosu/Character/CharacterArt.swift`, `Kosu/Character/CharacterView.swift`, `README.md`
@@ -312,7 +351,7 @@ public enum VideoEncoder { public static func write(_ frames: [CGImage], frameDe
 
 **Interfaces — Consumes:** önceki bütün görevler; `CharacterArt` imzası değişmez.
 
-- [ ] **Step 1:** Kullanıcının seçtiği karakteri çiz: 5 ruh hali, 3 aşama, 8 eşya. **Karakter seçilmeden bu adıma başlanmaz**; diğer görevler taslakla biter.
+- [ ] **Step 1:** Kullanıcının seçtiği karakteri çiz: 5 ruh hali, 3 aşama, 10 eşya. **Karakter seçilmeden bu adıma başlanmaz**; diğer görevler taslakla biter.
 - [ ] **Step 2:** README'ye kurulum yaz: Xcode'da aç, kendi Apple hesabını seç, telefona yükle, 7 günlük sınır.
 - [ ] **Step 3:** `docs/telefon-testi.md` listesini yaz ve kullanıcıyla birlikte doldur:
   - Uygulama kapalıyken yürünen 200 adım açılınca görünür.
