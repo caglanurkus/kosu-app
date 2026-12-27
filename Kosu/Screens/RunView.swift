@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The run on screen: countdown, live numbers, then the summary.
 struct RunView: View {
+    let model: AppModel
     let session: RunSession
-    let stage: Int
 
     @Environment(\.dismiss) private var dismiss
     @State private var isAskingToFinish = false
@@ -26,8 +26,17 @@ struct RunView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(red: 0.06, green: 0.07, blue: 0.10).ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .celebrating(model)
         .task { await session.start() }
+        // The saved run may bring badges.
+        .task(id: isSaved) { if isSaved { await model.refresh() } }
         .interactiveDismissDisabled()
+    }
+
+    private var stage: Int { model.level.stage }
+
+    private var isSaved: Bool {
+        if case .finished(_, saved: true) = session.phase { true } else { false }
     }
 
     private var accent: Color { CharacterPalette(stage: stage).body }

@@ -5,6 +5,7 @@ struct HomeView: View {
     let model: AppModel
 
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var session: RunSession?
     @State private var shownRun: RunSummary?
 
@@ -24,8 +25,9 @@ struct HomeView: View {
                     }
                 }
         }
+        .celebrating(model, isActive: session == nil && shownRun == nil)
         .fullScreenCover(item: $session, onDismiss: { Task { await model.refresh() } }) { session in
-            RunView(session: session, stage: model.level.stage)
+            RunView(model: model, session: session)
         }
         .fullScreenCover(item: $shownRun) { run in
             RunSummaryView(summary: run, saved: true, stage: model.level.stage, isPast: true) { shownRun = nil }
@@ -57,7 +59,12 @@ struct HomeView: View {
                 } else {
                     steps
                 }
-                if let run = model.lastRun { lastRunCard(run) }
+                let cards = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                cards {
+                    if let run = model.lastRun { lastRunCard(run) }
+                    badgesCard
+                }
             }
             .padding(24)
         }
@@ -127,21 +134,32 @@ struct HomeView: View {
 
     private func lastRunCard(_ run: RunSummary) -> some View {
         Button { shownRun = run } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Son koşun")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Text("\(RunFormat.kilometers(run.distanceMeters)) km · \(RunFormat.duration(run.duration))")
-                        .font(.headline)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.secondary)
-            }
-            .padding()
-            .background(.background, in: .rect(cornerRadius: 20))
+            card("Son koşun", "\(RunFormat.kilometers(run.distanceMeters)) km")
         }
         .buttonStyle(.plain)
+    }
+
+    private var badgesCard: some View {
+        NavigationLink { BadgesView(model: model) } label: {
+            card("Rozetlerin", "\(model.earnedBadges.count) / \(Badge.allCases.count)")
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func card(_ title: String, _ value: String) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Text(value).font(.headline)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").foregroundStyle(.secondary)
+        }
+        .padding()
+        .background(.background, in: .rect(cornerRadius: 20))
+        .contentShape(.rect)
     }
 
     private var permissionCard: some View {

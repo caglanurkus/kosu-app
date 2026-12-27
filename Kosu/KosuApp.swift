@@ -14,7 +14,7 @@ struct KosuApp: App {
         let source = PedometerStepSource()
         #endif
         do {
-            _model = State(initialValue: AppModel(container: try ModelContainer(for: StoredDay.self, StoredRun.self), source: source))
+            _model = State(initialValue: AppModel(container: try ModelContainer(for: StoredDay.self, StoredRun.self, StoredBadge.self), source: source))
         } catch {
             fatalError("Could not open the app's storage: \(error)")
         }
@@ -29,6 +29,7 @@ struct KosuApp: App {
                     OnboardingView(model: model)
                 }
             }
+            .environment(\.wornItems, model.wardrobe.worn)
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
                 Task { await model.refresh() }
             }
