@@ -10,6 +10,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: En yeni Xcode
+        run: |
+          ls -d /Applications/Xcode_*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version
       - name: Testler
         env:
           SAMPLE_GIF: ${{ github.workspace }}/ornek-kosu.gif
