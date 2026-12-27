@@ -12,7 +12,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                GoalPicker(goal: Binding(get: { model.goal }, set: model.setGoal))
+                GoalPicker(goal: Binding(get: { model.goal }, set: { model.setGoal($0) }))
             } header: {
                 Text("Günlük hedef")
             } footer: {
