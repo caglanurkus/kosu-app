@@ -7,6 +7,7 @@
 	objects = {
 
 		A1000000000000000000000C /* KosuCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000000B /* KosuCore */; };
+		A10000000000000000000015 /* KosuStore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000014 /* KosuStore */; };
 		A10000000000000000000004 /* Kosu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kosu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000000D /* Kosu-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Kosu-Info.plist"; sourceTree = "<group>"; };
 		A10000000000000000000005 /* Kosu */ = {
@@ -49,6 +50,7 @@
 			name = Kosu;
 			packageProductDependencies = (
 				A1000000000000000000000B /* KosuCore */,
+				A10000000000000000000014 /* KosuStore */,
 			);
 			productName = Kosu;
 			productReference = A10000000000000000000004 /* Kosu.app */;
@@ -88,6 +90,11 @@
 			package = A1000000000000000000000A /* KosuKit */;
 			productName = KosuCore;
 		};
+		A10000000000000000000014 /* KosuStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000000A /* KosuKit */;
+			productName = KosuStore;
+		};
 		A10000000000000000000007 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -100,6 +107,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000000C /* KosuCore in Frameworks */,
+				A10000000000000000000015 /* KosuStore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
