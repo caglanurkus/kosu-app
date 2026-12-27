@@ -48,20 +48,23 @@ struct RunStoreTests {
         store = RunStore(container: container)
     }
 
-    @Test func savesListsAndDeletes() throws {
+    @Test func savesListsAndDeletes() async throws {
+        #expect(try store.latest() == nil)
         let older = summary()
         let newer = summary(startedAt: start.addingTimeInterval(86_400), meters: 2_000)
-        try store.save(older)
         try store.save(newer)
-        #expect(try store.all() == [newer, older])
+        try store.save(older)
+        #expect(try store.latest() == newer)
+        #expect(try await store.all() == [newer, older])
         try store.delete(id: newer.id)
-        #expect(try store.all() == [older])
+        #expect(try store.latest() == older)
+        #expect(try await store.all() == [older])
     }
 
-    @Test func savingTwiceKeepsOneRun() throws {
+    @Test func savingTwiceKeepsOneRun() async throws {
         let run = summary()
         try store.save(run)
         try store.save(run)
-        #expect(try store.all() == [run])
+        #expect(try await store.all() == [run])
     }
 }

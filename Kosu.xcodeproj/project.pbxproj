@@ -6,15 +6,37 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
 		A1000000000000000000000C /* KosuCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000000B /* KosuCore */; };
 		A10000000000000000000015 /* KosuStore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000014 /* KosuStore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
 		A10000000000000000000004 /* Kosu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kosu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000000D /* Kosu-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Kosu-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000005 /* Kosu */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Kosu;
 			sourceTree = "<group>";
 		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000000C /* KosuCore in Frameworks */,
+				A10000000000000000000015 /* KosuStore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
 		A10000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
@@ -32,13 +54,16 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
 		A10000000000000000000006 /* Kosu */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000011;
+			buildConfigurationList = A10000000000000000000011 /* Build configuration list for PBXNativeTarget "Kosu" */;
 			buildPhases = (
-				A10000000000000000000007,
-				A10000000000000000000008,
-				A10000000000000000000009,
+				A10000000000000000000007 /* Sources */,
+				A10000000000000000000008 /* Frameworks */,
+				A10000000000000000000009 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -56,12 +81,15 @@
 			productReference = A10000000000000000000004 /* Kosu.app */;
 			productType = "com.apple.product-type.application";
 		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
 		A10000000000000000000001 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 			};
-			buildConfigurationList = A1000000000000000000000E;
+			buildConfigurationList = A1000000000000000000000E /* Build configuration list for PBXProject "Kosu" */;
 			developmentRegion = tr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -71,7 +99,7 @@
 			mainGroup = A10000000000000000000002;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				A1000000000000000000000A /* KosuKit */,
+				A1000000000000000000000A /* XCLocalSwiftPackageReference "KosuKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000003 /* Products */;
@@ -81,57 +109,43 @@
 				A10000000000000000000006 /* Kosu */,
 			);
 		};
-		A1000000000000000000000A /* KosuKit */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = KosuKit;
-		};
-		A1000000000000000000000B /* KosuCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A1000000000000000000000A /* KosuKit */;
-			productName = KosuCore;
-		};
-		A10000000000000000000014 /* KosuStore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A1000000000000000000000A /* KosuKit */;
-			productName = KosuStore;
-		};
-		A10000000000000000000007 = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A10000000000000000000008 = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A1000000000000000000000C /* KosuCore in Frameworks */,
-				A10000000000000000000015 /* KosuStore in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A10000000000000000000009 = {
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
 		A1000000000000000000000F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 6.0;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -139,12 +153,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
-				SWIFT_VERSION = 6.0;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -162,7 +176,10 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.codcreater1.kosu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -185,7 +202,10 @@
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.codcreater1.kosu;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -195,24 +215,48 @@
 			};
 			name = Release;
 		};
-		A1000000000000000000000E = {
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1000000000000000000000E /* Build configuration list for PBXProject "Kosu" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A1000000000000000000000F,
-				A10000000000000000000010,
+				A1000000000000000000000F /* Debug */,
+				A10000000000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000011 = {
+		A10000000000000000000011 /* Build configuration list for PBXNativeTarget "Kosu" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				A10000000000000000000012,
-				A10000000000000000000013,
+				A10000000000000000000012 /* Debug */,
+				A10000000000000000000013 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A1000000000000000000000A /* XCLocalSwiftPackageReference "KosuKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = KosuKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1000000000000000000000B /* KosuCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000000A /* XCLocalSwiftPackageReference "KosuKit" */;
+			productName = KosuCore;
+		};
+		A10000000000000000000014 /* KosuStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000000A /* XCLocalSwiftPackageReference "KosuKit" */;
+			productName = KosuStore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A10000000000000000000001 /* Project object */;
 }
