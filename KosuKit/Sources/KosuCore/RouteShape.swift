@@ -1,8 +1,9 @@
+import CoreGraphics
 import Foundation
 
 /// The route as a plain drawing, without a map or coordinates, so a shared
 /// image does not show where the run was.
-public struct RouteShape: Equatable, Sendable {
+public struct RouteShape: Sendable {
     /// One line per stretch between pauses. The longer side of the route fills
     /// 0...1 and the shorter one is centered. y points down.
     public let segments: [[CGPoint]]
