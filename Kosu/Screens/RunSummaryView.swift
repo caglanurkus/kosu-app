@@ -7,6 +7,8 @@ struct RunSummaryView: View {
     let stage: Int
     let onDone: () -> Void
 
+    @State private var isFlying = false
+
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
@@ -31,11 +33,22 @@ struct RunSummaryView: View {
                     metric(RunFormat.duration(summary.duration), "süre")
                     metric(RunFormat.pace(summary.paceSecondsPerKm), "ort. tempo /km")
                 }
+                if let path = FlyoverPath(points: summary.points) {
+                    Button { isFlying = true } label: {
+                        Label("3D turu izle", systemImage: "mountain.2.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(.white)
+                    .fullScreenCover(isPresented: $isFlying) { FlyoverView(path: path, stage: stage) }
+                }
             }
             .multilineTextAlignment(.center)
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .background(Color(red: 0.06, green: 0.07, blue: 0.10).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .safeAreaInset(edge: .bottom) {
             Button(action: onDone) {
                 Text("Tamam").frame(maxWidth: .infinity)
