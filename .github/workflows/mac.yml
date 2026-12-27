@@ -6,7 +6,11 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +28,7 @@ jobs:
           ls -l ornek-kosu.gif
       - uses: actions/upload-artifact@v4
         with:
-          name: ornek-kosu
+          name: ornek-kosu-${{ matrix.mac }}
           path: ornek-kosu.gif
       - name: Uygulamayi derle
         run: xcodebuild -project Kosu.xcodeproj -scheme Kosu -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
