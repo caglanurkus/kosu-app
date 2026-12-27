@@ -8,12 +8,14 @@ import SwiftData
 public final class StepSync {
     private static let daysKeptByPhone = 7
 
-    private let context: ModelContext
+    /// Held on purpose: a context stops working once its container is gone.
+    private let container: ModelContainer
+    private var context: ModelContext { container.mainContext }
     private let source: StepSource
     private let calendar: Calendar
 
-    public init(context: ModelContext, source: StepSource, calendar: Calendar) {
-        self.context = context
+    public init(container: ModelContainer, source: StepSource, calendar: Calendar) {
+        self.container = container
         self.source = source
         self.calendar = calendar
     }

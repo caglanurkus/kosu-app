@@ -32,13 +32,12 @@ private actor FakeSource: StepSource {
 
 @MainActor
 struct StepSyncTests {
-    private let container: ModelContainer
     private let source = FakeSource(5_000)
     private let sync: StepSync
 
     init() throws {
-        container = try ModelContainer(for: StoredDay.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        sync = StepSync(context: container.mainContext, source: source, calendar: calendar)
+        let container = try ModelContainer(for: StoredDay.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        sync = StepSync(container: container, source: source, calendar: calendar)
     }
 
     @Test func firstSyncReadsTodayAndSixDaysBefore() async throws {
@@ -109,5 +108,16 @@ struct StepSyncTests {
         await source.set(8_500)
         try await sync.sync(now: noon(day(25)), installDay: day(27), currentGoal: 8_000)
         #expect(await source.asked == [day(25)])
+    }
+
+    /// The app hands the storage over and keeps no reference of its own.
+    @Test func keepsItsStorageAlive() async throws {
+        func makeSync() throws -> StepSync {
+            let container = try ModelContainer(for: StoredDay.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            return StepSync(container: container, source: source, calendar: calendar)
+        }
+        let sync = try makeSync()
+        try await sync.sync(now: noon(day(27)), installDay: day(27), currentGoal: 8_000)
+        #expect(try sync.records().count == 7)
     }
 }
