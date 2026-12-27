@@ -5,6 +5,7 @@ struct HomeView: View {
     let model: AppModel
 
     @Environment(\.openURL) private var openURL
+    @State private var session: RunSession?
 
     var body: some View {
         ScrollView {
@@ -23,15 +24,30 @@ struct HomeView: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(backdrop)
         .safeAreaInset(edge: .bottom) {
-            // Running arrives in the next step of the plan.
-            Button {} label: {
-                Text("Koşu modu yakında").frame(maxWidth: .infinity)
+            Button { session = model.makeRunSession() } label: {
+                Text("Koşuya başla").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .disabled(true)
             .padding(24)
             .background(backdrop)
+        }
+        .fullScreenCover(item: $session, onDismiss: { Task { await model.refresh() } }) { session in
+            RunView(session: session, stage: model.level.stage)
+        }
+        .alert("Yarım kalan koşun var", isPresented: .constant(model.unfinishedRun != nil && session == nil)) {
+            Button("Kaydet") {
+                guard let draft = model.takeUnfinishedRun() else { return }
+                let recovered = model.makeRunSession()
+                Task {
+                    await recovered.recover(draft)
+                    session = recovered
+                }
+            }
+            // No destructive role: iOS would add a Cancel button, and the next run would replace the draft.
+            Button("Sil") { model.discardUnfinishedRun() }
+        } message: {
+            Text("Uygulama koşu bitmeden kapanmış. Son kayda kadar olan kısmı saklayabilirsin.")
         }
     }
 

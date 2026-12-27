@@ -14,7 +14,7 @@ struct KosuApp: App {
         let source = PedometerStepSource()
         #endif
         do {
-            _model = State(initialValue: AppModel(container: try ModelContainer(for: StoredDay.self), source: source))
+            _model = State(initialValue: AppModel(container: try ModelContainer(for: StoredDay.self, StoredRun.self), source: source))
         } catch {
             fatalError("Could not open the app's storage: \(error)")
         }

@@ -19,7 +19,11 @@ final class AppModel {
     private(set) var motionDenied = false
     private(set) var readFailed = false
 
+    private(set) var unfinishedRun: RunDraft?
+
     private let source: MotionSource
+    private let runs: RunStore
+    private let drafts: RunDraftStore
     private let sync: StepSync
     private let defaults: UserDefaults
     private var calendar: Calendar { .current }
@@ -35,6 +39,9 @@ final class AppModel {
         self.source = source
         self.defaults = defaults
         sync = StepSync(container: container, source: source, calendar: .current)
+        runs = RunStore(container: container)
+        drafts = RunDraftStore(fileURL: .applicationSupportDirectory.appending(path: "ActiveRun/draft.json"))
+        unfinishedRun = drafts.load()
         goal = defaults.object(forKey: Key.goal) as? Int ?? Self.defaultGoal
         isSetUp = defaults.object(forKey: Key.installDate) != nil
     }
@@ -59,6 +66,21 @@ final class AppModel {
         defaults.set(Date.now, forKey: Key.installDate)
         isSetUp = true
         await refresh()
+    }
+
+    func makeRunSession() -> RunSession {
+        RunSession(source: source, runs: runs, drafts: drafts)
+    }
+
+    /// Hands over the run that was cut off, so it is asked about only once.
+    func takeUnfinishedRun() -> RunDraft? {
+        defer { unfinishedRun = nil }
+        return unfinishedRun
+    }
+
+    func discardUnfinishedRun() {
+        unfinishedRun = nil
+        drafts.clear()
     }
 
     func refresh() async {

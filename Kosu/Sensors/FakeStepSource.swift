@@ -11,6 +11,8 @@ final class FakeStepSource: MotionSource {
 
     func steps(from: Date, to: Date) async throws -> Int { steps }
 
+    func meters(from: Date, to: Date) async throws -> Double? { to.timeIntervalSince(from) * 3.5 }
+
     func liveSteps(from start: Date) -> AsyncStream<Int> {
         AsyncStream { $0.finish() }
     }
