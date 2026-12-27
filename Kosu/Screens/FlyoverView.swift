@@ -47,7 +47,7 @@ struct FlyoverView: View {
         }
     }
 
-    private var accent: Color { CharacterPalette(stage: stage).body }
+    private var accent: Color { CharacterPalette(stage: stage).accent }
     private var isFinished: Bool { progress >= 1 }
 
     // MARK: Map

@@ -25,7 +25,7 @@ struct BadgesView: View {
         .sensoryFeedback(.selection, trigger: model.wardrobe)
     }
 
-    private var tint: Color { CharacterPalette(stage: model.level.stage).body }
+    private var tint: Color { CharacterPalette(stage: model.level.stage).accent }
 
     private var hint: String {
         model.earnedBadges.contains { $0.item != nil }

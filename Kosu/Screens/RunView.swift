@@ -39,7 +39,7 @@ struct RunView: View {
         if case .finished(_, saved: true) = session.phase { true } else { false }
     }
 
-    private var accent: Color { CharacterPalette(stage: stage).body }
+    private var accent: Color { CharacterPalette(stage: stage).accent }
 
     private func countdown(_ number: Int) -> some View {
         VStack(spacing: 32) {

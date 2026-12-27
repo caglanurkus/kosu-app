@@ -27,7 +27,7 @@ struct ShareCardView: View {
                         .font(.system(size: 54, weight: .black, design: .rounded))
                     Text(run.isEstimated ? "km (tahmini)" : "km")
                         .font(.system(size: 20, weight: .bold, design: .rounded))
-                        .foregroundStyle(colors.body)
+                        .foregroundStyle(colors.accent)
                 }
                 .frame(height: 54)
                 HStack(spacing: 22) {
@@ -66,7 +66,7 @@ struct ShareCardView: View {
                 line(shape.segments, scale, origin)
                     .stroke(.white.opacity(0.18), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                 line(shape.drawn(upTo: progress), scale, origin)
-                    .stroke(colors.body, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                    .stroke(colors.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
                 character(progress < 1 ? .running : .dancing, frame: frame)
                     .frame(width: 88, height: 88)
                     // Its feet are a little above the bottom of the drawing.
@@ -94,7 +94,7 @@ struct ShareCardView: View {
 
     private func metric(_ icon: String, _ value: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).foregroundStyle(colors.body)
+            Image(systemName: icon).foregroundStyle(colors.accent)
             Text(value)
         }
         .font(.system(size: 19, weight: .bold, design: .rounded))

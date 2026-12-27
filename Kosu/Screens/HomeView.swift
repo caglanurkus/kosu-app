@@ -81,7 +81,7 @@ struct HomeView: View {
         }
     }
 
-    private var tint: Color { CharacterPalette(stage: model.level.stage).body }
+    private var tint: Color { CharacterPalette(stage: model.level.stage).accent }
 
     /// Opaque, so text scrolling under the button stays hidden.
     private var backdrop: some View {

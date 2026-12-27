@@ -67,7 +67,7 @@ struct ShareView: View {
             VStack(spacing: 12) {
                 link("GIF paylaş", "photo.stack.fill", files.gif)
                     .buttonStyle(.borderedProminent)
-                    .tint(CharacterPalette(stage: stage).body)
+                    .tint(CharacterPalette(stage: stage).accent)
                     .foregroundStyle(.black)
                 link("Video paylaş", "video.fill", files.video)
                     .buttonStyle(.bordered)

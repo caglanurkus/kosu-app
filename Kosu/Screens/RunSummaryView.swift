@@ -54,7 +54,7 @@ struct RunSummaryView: View {
                     .tint(.white)
                     .sheet(isPresented: $isSharing) { ShareView(run: summary, stage: stage) }
                 }
-                if saved { RunDetailsView(run: summary, accent: CharacterPalette(stage: stage).body) }
+                if saved { RunDetailsView(run: summary, accent: CharacterPalette(stage: stage).accent) }
             }
             .multilineTextAlignment(.center)
             .padding(24)
@@ -68,7 +68,7 @@ struct RunSummaryView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .tint(CharacterPalette(stage: stage).body)
+            .tint(CharacterPalette(stage: stage).accent)
             .foregroundStyle(.black)
             .padding(24)
             .background(Color(red: 0.06, green: 0.07, blue: 0.10))
