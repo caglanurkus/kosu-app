@@ -15,6 +15,6 @@ let package = Package(
         .target(name: "KosuMedia"),
         .testTarget(name: "KosuCoreTests", dependencies: ["KosuCore"]),
         .testTarget(name: "KosuStoreTests", dependencies: ["KosuStore"]),
-        .testTarget(name: "KosuMediaTests", dependencies: ["KosuMedia"]),
+        .testTarget(name: "KosuMediaTests", dependencies: ["KosuMedia", "KosuCore"]),
     ]
 )

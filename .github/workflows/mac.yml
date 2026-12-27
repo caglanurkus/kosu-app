@@ -1,0 +1,25 @@
+name: Mac denemesi
+on:
+  push:
+    branches: [caglanur/mac-deneme]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testler
+        env:
+          SAMPLE_GIF: ${{ github.workspace }}/ornek-kosu.gif
+        run: |
+          swift --version
+          swift test --package-path KosuKit
+          ls -l ornek-kosu.gif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ornek-kosu
+          path: ornek-kosu.gif
+      - name: Uygulamayi derle
+        run: xcodebuild -project Kosu.xcodeproj -scheme Kosu -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
