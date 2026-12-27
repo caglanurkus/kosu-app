@@ -20,6 +20,7 @@ final class AppModel {
     private(set) var readFailed = false
 
     private(set) var unfinishedRun: RunDraft?
+    private(set) var lastRun: RunSummary?
 
     private let source: MotionSource
     private let runs: RunStore
@@ -96,6 +97,7 @@ final class AppModel {
             }
         }
         days = (try? sync.records()) ?? days
+        lastRun = try? runs.all().first
 
         let today = DayKey(.now, calendar: calendar)
         let stored = days.last { $0.day == today }?.steps ?? 0
