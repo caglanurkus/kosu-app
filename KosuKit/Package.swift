@@ -7,11 +7,14 @@ let package = Package(
     products: [
         .library(name: "KosuCore", targets: ["KosuCore"]),
         .library(name: "KosuStore", targets: ["KosuStore"]),
+        .library(name: "KosuMedia", targets: ["KosuMedia"]),
     ],
     targets: [
         .target(name: "KosuCore"),
         .target(name: "KosuStore", dependencies: ["KosuCore"]),
+        .target(name: "KosuMedia"),
         .testTarget(name: "KosuCoreTests", dependencies: ["KosuCore"]),
         .testTarget(name: "KosuStoreTests", dependencies: ["KosuStore"]),
+        .testTarget(name: "KosuMediaTests", dependencies: ["KosuMedia"]),
     ]
 )
