@@ -27,6 +27,7 @@ struct CharacterPalette {
 struct CharacterView: View {
     let mood: Mood
     let stage: Int
+    var worn: [ItemSlot: Badge] = [:]
     let frameIndex: Int
 
     private static let ink = Color(red: 0.13, green: 0.16, blue: 0.22)
@@ -70,7 +71,9 @@ struct CharacterView: View {
         upper.rotate(by: .degrees(pose.lean))
         upper.translateBy(x: -100, y: -bodyBottom)
 
-        drawLeaves(in: upper, top: top, color: colors.limb)
+        let items = ItemArt(pose: pose, top: top)
+        items.drawBack(worn[.back], in: upper)
+        if !ItemArt.hidesLeaves(worn[.head]) { drawLeaves(in: upper, top: top, color: colors.limb) }
         drawArm(in: upper, shoulder: CGPoint(x: 58, y: top + pose.bodyHeight * 0.56), angle: pose.leftArm, color: colors.limb)
 
         let body = CGRect(x: 50, y: top, width: 100, height: pose.bodyHeight)
@@ -80,8 +83,11 @@ struct CharacterView: View {
             with: .color(colors.belly)
         )
 
+        items.drawNeck(worn[.neck], back: worn[.back], in: upper)
         drawArm(in: upper, shoulder: CGPoint(x: 142, y: top + pose.bodyHeight * 0.56), angle: pose.rightArm, color: colors.limb)
         drawFace(pose, in: upper, center: CGPoint(x: 100 + pose.faceShift, y: top + pose.bodyHeight * 0.36))
+        items.drawEyes(worn[.eyes], in: upper)
+        items.drawHead(worn[.head], in: upper)
 
         if let floating = pose.floating {
             drawFloating(floating.symbol, progress: floating.progress, top: top, in: context)
@@ -162,17 +168,23 @@ struct CharacterView: View {
     }
 }
 
-/// The character moving on screen. Stands still when Reduce Motion is on.
+extension EnvironmentValues {
+    /// What the character wears, on every screen.
+    @Entry var wornItems: [ItemSlot: Badge] = [:]
+}
+
+/// The character moving on screen, with its items. Stands still when Reduce Motion is on.
 struct AnimatedCharacterView: View {
     let mood: Mood
     let stage: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.wornItems) private var worn
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / CharacterArt.framesPerSecond, paused: reduceMotion)) { timeline in
             let ticks = Int(timeline.date.timeIntervalSinceReferenceDate * CharacterArt.framesPerSecond)
-            CharacterView(mood: mood, stage: stage, frameIndex: reduceMotion ? 2 : ticks % CharacterArt.frameCount(mood))
+            CharacterView(mood: mood, stage: stage, worn: worn, frameIndex: reduceMotion ? 2 : ticks % CharacterArt.frameCount(mood))
         }
         .accessibilityElement()
         .accessibilityLabel(label)

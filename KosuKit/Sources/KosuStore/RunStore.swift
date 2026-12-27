@@ -68,6 +68,16 @@ public final class RunStore {
         return try await Task.detached { try stored.map { try $0.summary() } }.value
     }
 
+    /// All runs with empty routes. Quick, for sums over the whole history.
+    public func withoutRoutes() throws -> [RunSummary] {
+        try context.fetch(FetchDescriptor<StoredRun>()).map {
+            RunSummary(
+                id: $0.id, startedAt: $0.startedAt, duration: $0.duration, distanceMeters: $0.distanceMeters,
+                isEstimated: $0.isEstimated, points: []
+            )
+        }
+    }
+
     public func latest() throws -> RunSummary? {
         var newest = FetchDescriptor<StoredRun>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         newest.fetchLimit = 1

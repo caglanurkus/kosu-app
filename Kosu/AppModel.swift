@@ -22,8 +22,14 @@ final class AppModel {
     private(set) var unfinishedRun: RunDraft?
     private(set) var lastRun: RunSummary?
 
+    private(set) var earnedBadges: Set<Badge> = []
+    private(set) var wardrobe: Wardrobe
+    /// Waiting to be shown, first one first.
+    private(set) var celebrations: [Celebration] = []
+
     private let source: MotionSource
     private let runs: RunStore
+    private let badges: BadgeStore
     private let drafts: RunDraftStore
     private let sync: StepSync
     private let defaults: UserDefaults
@@ -34,6 +40,8 @@ final class AppModel {
     private enum Key {
         static let goal = "goal"
         static let installDate = "installDate"
+        static let celebratedLevel = "celebratedLevel"
+        static let wardrobe = "wardrobe"
     }
 
     init(container: ModelContainer, source: MotionSource, defaults: UserDefaults = .standard) {
@@ -41,6 +49,8 @@ final class AppModel {
         self.defaults = defaults
         sync = StepSync(container: container, source: source, calendar: .current)
         runs = RunStore(container: container)
+        badges = BadgeStore(container: container)
+        wardrobe = defaults.data(forKey: Key.wardrobe).flatMap { try? JSONDecoder().decode(Wardrobe.self, from: $0) } ?? Wardrobe()
         drafts = RunDraftStore(fileURL: .applicationSupportDirectory.appending(path: "ActiveRun/draft.json"))
         unfinishedRun = drafts.load()
         goal = defaults.object(forKey: Key.goal) as? Int ?? Self.defaultGoal
@@ -119,6 +129,47 @@ final class AppModel {
         let stored = days.last { $0.day == today }?.steps ?? 0
         todaySteps = liveDay == today ? max(todaySteps, stored) : stored
         followLiveSteps(today: today)
+        awardBadges()
+        noticeLevel()
+    }
+
+    /// Puts on the badge's item or takes it off.
+    func toggleItem(of badge: Badge) {
+        guard earnedBadges.contains(badge) else { return }
+        wardrobe.toggle(badge)
+        saveWardrobe()
+    }
+
+    func finishCelebration() {
+        if !celebrations.isEmpty { celebrations.removeFirst() }
+    }
+
+    func skipCelebrations() { celebrations = [] }
+
+    private func awardBadges() {
+        do {
+            let deserved = Badge.earned(days: days, runs: try runs.withoutRoutes(), calendar: calendar)
+            let new = try badges.award(deserved, at: .now)
+            earnedBadges = try badges.earned()
+            guard !new.isEmpty else { return }
+            new.forEach { wardrobe.award($0) }
+            saveWardrobe()
+            celebrations += new.map(Celebration.badge)
+        } catch {
+            // Nothing is lost: badges are worked out again at the next refresh.
+        }
+    }
+
+    /// The level reached during setup is the starting point, not something to celebrate.
+    private func noticeLevel() {
+        let known = defaults.object(forKey: Key.celebratedLevel) as? Int
+        guard level.number > known ?? 0 else { return }
+        defaults.set(level.number, forKey: Key.celebratedLevel)
+        if known != nil { celebrations.append(.level(level.number)) }
+    }
+
+    private func saveWardrobe() {
+        defaults.set(try? JSONEncoder().encode(wardrobe), forKey: Key.wardrobe)
     }
 
     private func followLiveSteps(today: DayKey) {
