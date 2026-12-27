@@ -19,7 +19,7 @@ struct SettingsView: View {
                 Text("Yeni hedef bugünden başlar. Geçmiş günler kendi hedefiyle kalır.")
             }
             Section {
-                Picker("Sesli koç", selection: Binding(get: { model.coachInterval }, set: model.setCoachInterval)) {
+                Picker("Sesli koç", selection: Binding(get: { model.coachInterval }, set: { model.setCoachInterval($0) })) {
                     Text("Kapalı").tag(CoachInterval?.none)
                     Text("Her 1 km").tag(CoachInterval?.some(.kilometer))
                     Text("Her 500 metre").tag(CoachInterval?.some(.halfKilometer))
