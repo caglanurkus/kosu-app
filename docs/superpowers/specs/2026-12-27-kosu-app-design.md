@@ -108,6 +108,7 @@ Telefon yanında olduğu sürece adımları sayan, koşuları kaydeden bir iPhon
 - Koşu özetinde kamera rotanın üstünde uçar, karakter rotayı haritada koşar. Kullanıcı oynatır, durdurur, atlar.
 - Haritayı yalnızca kullanıcı görür. Harita görüntüsü için yalnızca harita alanı Apple'dan istenir.
 - İnternet yoksa sade rota çizgisi görünür. 3D binalar her şehirde aynı ayrıntıda değildir.
+- Açılışta kabarık binalı çizim haritası gelir, bir düğmeyle uydu görüntüsüne geçilir. Seçim hatırlanır.
 
 ### Koşu GIF'i
 - Kare biçimli, 3-4 saniyelik döngü: rota çizgisi çizilirken karakter eşyalarıyla üstünde ilerler; km, süre ve tempo yazar.

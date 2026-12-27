@@ -17,6 +17,7 @@ struct FlyoverView: View {
     @State private var isOnline = true
     @State private var camera = MapCameraPosition.automatic
     @State private var lastTick: Date?
+    @AppStorage("tourShowsSatellite") private var showsSatellite = false
 
     private static let cameraDistance = 600.0
     private static let cameraPitch = 65.0
@@ -67,7 +68,10 @@ struct FlyoverView: View {
                     .frame(width: 96, height: 96)
             }
         }
-        .mapStyle(.hybrid(elevation: .realistic, pointsOfInterest: .excludingAll))
+        // The drawn map has raised buildings in more cities than the satellite pictures.
+        .mapStyle(showsSatellite
+            ? .hybrid(elevation: .realistic, pointsOfInterest: .excludingAll)
+            : .standard(elevation: .realistic, pointsOfInterest: .excludingAll))
         .mapControlVisibility(.hidden)
     }
 
@@ -121,17 +125,29 @@ struct FlyoverView: View {
             .background(.ultraThinMaterial, in: .rect(cornerRadius: 18))
             .accessibilityElement(children: .combine)
             Spacer()
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.headline)
-                    .frame(width: 44, height: 44)
-                    .background(.ultraThinMaterial, in: .circle)
+            VStack(spacing: 12) {
+                roundButton("xmark", "Kapat") { dismiss() }
+                if isOnline {
+                    roundButton(
+                        showsSatellite ? "building.2.fill" : "globe.europe.africa.fill",
+                        showsSatellite ? "3D binaları göster" : "Uydu görüntüsünü göster"
+                    ) { showsSatellite.toggle() }
+                }
             }
-            .tint(.white)
-            .accessibilityLabel("Kapat")
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+
+    private func roundButton(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.headline)
+                .frame(width: 44, height: 44)
+                .background(.ultraThinMaterial, in: .circle)
+        }
+        .tint(.white)
+        .accessibilityLabel(label)
     }
 
     private var controls: some View {
@@ -170,7 +186,7 @@ struct FlyoverView: View {
 
     private func begin() async {
         if reduceMotion { camera = overview } else { follow() }
-        await loadFirstPictures()
+        await loadPictures()
         isLoading = false
         // The user may have pressed play or moved the slider meanwhile.
         guard !Task.isCancelled, progress == 0 else { return }
@@ -179,23 +195,42 @@ struct FlyoverView: View {
         if reduceMotion { showWholeRoute() } else { isPlaying = true }
     }
 
-    /// Waits until the map has pictures for the start, so the tour does not begin over an
-    /// empty grid. Gives up after a few seconds on a slow connection.
-    private func loadFirstPictures() async {
-        let options = MKMapSnapshotter.Options()
-        options.camera = MKMapCamera(
-            lookingAtCenter: path.state(at: 0).cameraTarget.coordinate,
-            fromDistance: Self.cameraDistance, pitch: Self.cameraPitch, heading: path.state(at: 0).heading
-        )
-        options.size = CGSize(width: 400, height: 870)
-        options.preferredConfiguration = MKHybridMapConfiguration(elevationStyle: .realistic)
-        let snapshotter = MKMapSnapshotter(options: options)
+    /// Fetches the map along the route, so the tour does not fly over an empty grid.
+    /// Gives up after a few seconds on a slow connection.
+    private func loadPictures() async {
+        let stops = min(10, max(2, Int(path.state(at: 1).distanceMeters / 300)))
+        let (answers, answer) = AsyncStream.makeStream(of: Void.self)
         let timeout = Task {
-            try await Task.sleep(for: .seconds(8))
-            snapshotter.cancel()
+            try await Task.sleep(for: .seconds(6))
+            answer.finish()
         }
-        _ = try? await snapshotter.start()
-        timeout.cancel()
+        defer { timeout.cancel() }
+        var nextAnswer = answers.makeAsyncIterator()
+        // One at a time: many at once can lock up the map's own threads for good.
+        for stop in 0..<stops {
+            let state = path.state(at: Double(stop) / Double(stops))
+            let options = MKMapSnapshotter.Options()
+            options.camera = MKMapCamera(
+                lookingAtCenter: state.cameraTarget.coordinate,
+                fromDistance: Self.cameraDistance, pitch: Self.cameraPitch, heading: state.heading
+            )
+            options.size = CGSize(width: 400, height: 870)
+            options.preferredConfiguration = showsSatellite
+                ? MKHybridMapConfiguration(elevationStyle: .realistic)
+                : MKStandardMapConfiguration(elevationStyle: .realistic)
+            options.traitCollection = UITraitCollection(userInterfaceStyle: .dark)
+            Self.loadPicture(options) { answer.yield() }
+            guard await nextAnswer.next() != nil else { return }
+        }
+    }
+
+    /// Never cancels: `cancel()` waits for the map's threads and can freeze the app.
+    /// The request keeps itself alive until it is answered, away from the main thread.
+    private nonisolated static func loadPicture(_ options: MKMapSnapshotter.Options, done: @escaping @Sendable () -> Void) {
+        nonisolated(unsafe) let snapshotter = MKMapSnapshotter(options: options)
+        snapshotter.start(with: .global(qos: .userInitiated)) { _, _ in
+            withExtendedLifetime(snapshotter) { done() }
+        }
     }
 
     private func advance(to now: Date) {
