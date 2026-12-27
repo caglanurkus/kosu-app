@@ -69,6 +69,22 @@ final class AppModel {
         await refresh()
     }
 
+    /// Changes today's goal and the goal of the days to come.
+    func setGoal(_ goal: Int) {
+        self.goal = goal
+        defaults.set(goal, forKey: Key.goal)
+        try? sync.setGoal(goal, today: DayKey(.now, calendar: calendar))
+        days = (try? sync.records()) ?? days
+    }
+
+    /// All runs, newest first.
+    func loadRuns() async throws -> [RunSummary] { try await runs.all() }
+
+    func deleteRun(id: UUID) throws {
+        try runs.delete(id: id)
+        lastRun = try runs.latest()
+    }
+
     func makeRunSession() -> RunSession {
         RunSession(source: source, runs: runs, drafts: drafts)
     }
@@ -97,7 +113,7 @@ final class AppModel {
             }
         }
         days = (try? sync.records()) ?? days
-        lastRun = try? runs.all().first
+        lastRun = try? runs.latest()
 
         let today = DayKey(.now, calendar: calendar)
         let stored = days.last { $0.day == today }?.steps ?? 0

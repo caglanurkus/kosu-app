@@ -11,6 +11,20 @@ enum RunFormat {
         return hundredths.formatted(.number.precision(.fractionLength(2)).locale(locale))
     }
 
+    /// 24 Aralık Perşembe, 18:30. The year is added for other years.
+    static func date(_ date: Date) -> String {
+        let isThisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
+        let style = Date.FormatStyle(locale: locale).day().month(.wide)
+        let day = isThisYear ? date.formatted(style.weekday(.wide)) : date.formatted(style.year())
+        let time = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return day + String(format: ", %02d:%02d", time.hour!, time.minute!)
+    }
+
+    /// 24 Ara
+    static func shortDate(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: locale).day().month(.abbreviated))
+    }
+
     /// 24:05 or 1:02:09
     static func duration(_ seconds: TimeInterval) -> String {
         let total = Int(seconds)

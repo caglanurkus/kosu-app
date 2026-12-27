@@ -9,11 +9,49 @@ struct HomeView: View {
     @State private var shownRun: RunSummary?
 
     var body: some View {
+        NavigationStack {
+            home
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        NavigationLink { HistoryView(model: model) } label: {
+                            Label("Koşuların", systemImage: "chart.bar.fill")
+                        }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink { SettingsView(model: model) } label: {
+                            Label("Ayarlar", systemImage: "gearshape.fill")
+                        }
+                    }
+                }
+        }
+        .fullScreenCover(item: $session, onDismiss: { Task { await model.refresh() } }) { session in
+            RunView(session: session, stage: model.level.stage)
+        }
+        .fullScreenCover(item: $shownRun) { run in
+            RunSummaryView(summary: run, saved: true, stage: model.level.stage, isPast: true) { shownRun = nil }
+        }
+        .alert("Yarım kalan koşun var", isPresented: .constant(model.unfinishedRun != nil && session == nil)) {
+            Button("Kaydet") {
+                guard let draft = model.takeUnfinishedRun() else { return }
+                let recovered = model.makeRunSession()
+                Task {
+                    await recovered.recover(draft)
+                    session = recovered
+                }
+            }
+            // No destructive role: iOS would add a Cancel button, and the next run would replace the draft.
+            Button("Sil") { model.discardUnfinishedRun() }
+        } message: {
+            Text("Uygulama koşu bitmeden kapanmış. Son kayda kadar olan kısmı saklayabilirsin.")
+        }
+    }
+
+    private var home: some View {
         ScrollView {
             VStack(spacing: 20) {
                 levelHeader
                 AnimatedCharacterView(mood: model.mood, stage: model.level.stage)
-                    .frame(maxWidth: 300)
+                    .frame(maxWidth: 260)
                 if model.motionDenied {
                     permissionCard
                 } else {
@@ -33,26 +71,6 @@ struct HomeView: View {
             .controlSize(.large)
             .padding(24)
             .background(backdrop)
-        }
-        .fullScreenCover(item: $session, onDismiss: { Task { await model.refresh() } }) { session in
-            RunView(session: session, stage: model.level.stage)
-        }
-        .fullScreenCover(item: $shownRun) { run in
-            RunSummaryView(summary: run, saved: true, stage: model.level.stage) { shownRun = nil }
-        }
-        .alert("Yarım kalan koşun var", isPresented: .constant(model.unfinishedRun != nil && session == nil)) {
-            Button("Kaydet") {
-                guard let draft = model.takeUnfinishedRun() else { return }
-                let recovered = model.makeRunSession()
-                Task {
-                    await recovered.recover(draft)
-                    session = recovered
-                }
-            }
-            // No destructive role: iOS would add a Cancel button, and the next run would replace the draft.
-            Button("Sil") { model.discardUnfinishedRun() }
-        } message: {
-            Text("Uygulama koşu bitmeden kapanmış. Son kayda kadar olan kısmı saklayabilirsin.")
         }
     }
 

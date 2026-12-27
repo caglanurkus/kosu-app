@@ -5,6 +5,8 @@ struct RunSummaryView: View {
     let summary: RunSummary
     let saved: Bool
     let stage: Int
+    /// True when opened later, from the history.
+    var isPast = false
     let onDone: () -> Void
 
     @State private var isFlying = false
@@ -15,7 +17,7 @@ struct RunSummaryView: View {
                 AnimatedCharacterView(mood: saved ? .dancing : .awake, stage: stage)
                     .frame(maxWidth: 220)
                 Text(title)
-                    .font(.largeTitle.bold())
+                    .font(isPast ? .title2.bold() : .largeTitle.bold())
                 if let message {
                     Text(message)
                         .foregroundStyle(.secondary)
@@ -42,6 +44,7 @@ struct RunSummaryView: View {
                     .tint(.white)
                     .fullScreenCover(isPresented: $isFlying) { FlyoverView(path: path, stage: stage) }
                 }
+                if saved { RunDetailsView(run: summary, accent: CharacterPalette(stage: stage).body) }
             }
             .multilineTextAlignment(.center)
             .padding(24)
@@ -58,10 +61,12 @@ struct RunSummaryView: View {
             .tint(CharacterPalette(stage: stage).body)
             .foregroundStyle(.black)
             .padding(24)
+            .background(Color(red: 0.06, green: 0.07, blue: 0.10))
         }
     }
 
     private var title: String {
+        if isPast { return RunFormat.date(summary.startedAt) }
         if saved { return "Ayağına sağlık!" }
         return summary.isSaveable ? "Koşu kaydedilemedi" : "Bu koşu kaydetmek için çok kısa"
     }

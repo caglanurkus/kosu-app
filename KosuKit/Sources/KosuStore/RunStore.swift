@@ -20,6 +20,23 @@ public final class StoredRun {
         route = try JSONEncoder().encode(run.points)
     }
 
+    /// The run with its route still encoded, so decoding can happen away from the main thread.
+    var encoded: EncodedRun {
+        EncodedRun(
+            id: id, startedAt: startedAt, duration: duration, distanceMeters: distanceMeters,
+            isEstimated: isEstimated, route: route
+        )
+    }
+}
+
+struct EncodedRun: Sendable {
+    let id: UUID
+    let startedAt: Date
+    let duration: TimeInterval
+    let distanceMeters: Double
+    let isEstimated: Bool
+    let route: Data
+
     func summary() throws -> RunSummary {
         RunSummary(
             id: id, startedAt: startedAt, duration: duration, distanceMeters: distanceMeters,
@@ -45,9 +62,16 @@ public final class RunStore {
     }
 
     /// All runs, newest first.
-    public func all() throws -> [RunSummary] {
-        try context.fetch(FetchDescriptor<StoredRun>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)]))
-            .map { try $0.summary() }
+    public func all() async throws -> [RunSummary] {
+        let stored = try context.fetch(FetchDescriptor<StoredRun>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)]))
+            .map(\.encoded)
+        return try await Task.detached { try stored.map { try $0.summary() } }.value
+    }
+
+    public func latest() throws -> RunSummary? {
+        var newest = FetchDescriptor<StoredRun>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
+        newest.fetchLimit = 1
+        return try context.fetch(newest).first?.encoded.summary()
     }
 
     public func delete(id: UUID) throws {
