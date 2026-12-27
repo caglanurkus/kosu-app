@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A1000000000000000000000C /* KosuCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000000B /* KosuCore */; };
 		A10000000000000000000015 /* KosuStore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000014 /* KosuStore */; };
+		A10000000000000000000017 /* KosuMedia in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000016 /* KosuMedia */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +32,7 @@
 			files = (
 				A1000000000000000000000C /* KosuCore in Frameworks */,
 				A10000000000000000000015 /* KosuStore in Frameworks */,
+				A10000000000000000000017 /* KosuMedia in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -76,6 +78,7 @@
 			packageProductDependencies = (
 				A1000000000000000000000B /* KosuCore */,
 				A10000000000000000000014 /* KosuStore */,
+				A10000000000000000000016 /* KosuMedia */,
 			);
 			productName = Kosu;
 			productReference = A10000000000000000000004 /* Kosu.app */;
@@ -255,6 +258,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1000000000000000000000A /* XCLocalSwiftPackageReference "KosuKit" */;
 			productName = KosuStore;
+		};
+		A10000000000000000000016 /* KosuMedia */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1000000000000000000000A /* XCLocalSwiftPackageReference "KosuKit" */;
+			productName = KosuMedia;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

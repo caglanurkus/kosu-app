@@ -10,6 +10,7 @@ struct RunSummaryView: View {
     let onDone: () -> Void
 
     @State private var isFlying = false
+    @State private var isSharing = false
 
     var body: some View {
         ScrollView {
@@ -43,6 +44,15 @@ struct RunSummaryView: View {
                     .controlSize(.large)
                     .tint(.white)
                     .fullScreenCover(isPresented: $isFlying) { FlyoverView(path: path, stage: stage) }
+                }
+                if saved {
+                    Button { isSharing = true } label: {
+                        Label("Koşunu paylaş", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(.white)
+                    .sheet(isPresented: $isSharing) { ShareView(run: summary, stage: stage) }
                 }
                 if saved { RunDetailsView(run: summary, accent: CharacterPalette(stage: stage).body) }
             }
