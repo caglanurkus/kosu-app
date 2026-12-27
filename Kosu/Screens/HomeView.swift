@@ -6,6 +6,7 @@ struct HomeView: View {
 
     @Environment(\.openURL) private var openURL
     @State private var session: RunSession?
+    @State private var shownRun: RunSummary?
 
     var body: some View {
         ScrollView {
@@ -18,6 +19,7 @@ struct HomeView: View {
                 } else {
                     steps
                 }
+                if let run = model.lastRun { lastRunCard(run) }
             }
             .padding(24)
         }
@@ -34,6 +36,9 @@ struct HomeView: View {
         }
         .fullScreenCover(item: $session, onDismiss: { Task { await model.refresh() } }) { session in
             RunView(session: session, stage: model.level.stage)
+        }
+        .fullScreenCover(item: $shownRun) { run in
+            RunSummaryView(summary: run, saved: true, stage: model.level.stage) { shownRun = nil }
         }
         .alert("Yarım kalan koşun var", isPresented: .constant(model.unfinishedRun != nil && session == nil)) {
             Button("Kaydet") {
@@ -100,6 +105,25 @@ struct HomeView: View {
                     .multilineTextAlignment(.center)
             }
         }
+    }
+
+    private func lastRunCard(_ run: RunSummary) -> some View {
+        Button { shownRun = run } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Son koşun")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Text("\(RunFormat.kilometers(run.distanceMeters)) km · \(RunFormat.duration(run.duration))")
+                        .font(.headline)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(.secondary)
+            }
+            .padding()
+            .background(.background, in: .rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
     }
 
     private var permissionCard: some View {
