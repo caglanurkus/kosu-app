@@ -1,0 +1,27 @@
+name: Mac denemesi
+on:
+  push:
+    branches: [caglanur/mac-deneme-koc]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15-intel, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: En yeni Xcode
+        run: |
+          ls -d /Applications/Xcode_*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Testler
+        run: |
+          swift --version
+          swift test --package-path KosuKit
+      - name: Uygulamayi derle
+        run: xcodebuild -project Kosu.xcodeproj -scheme Kosu -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet build
