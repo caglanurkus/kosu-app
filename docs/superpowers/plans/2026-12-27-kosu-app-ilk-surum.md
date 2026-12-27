@@ -18,7 +18,7 @@
 - GPS yalnızca koşu sırasında açık. Yalnızca "Uygulama kullanılırken" konum izni istenir.
 - Karakter ölmez; seviye, rozet ve eşya geri alınmaz.
 - Paylaşılan görselde harita, adres ya da koordinat bulunmaz.
-- Bundle ID: `com.codcreater1.kosu`. Çalışma dalı: `ilk-surum`; `main`'e PR ile girer, PR'ı kullanıcı birleştirir.
+- Bundle ID: `com.codcreater1.kosu`. Her görev kendi dalında yapılır ve ayrı bir PR olur; PR'ları kullanıcı birleştirir.
 
 ## Review Focus
 
