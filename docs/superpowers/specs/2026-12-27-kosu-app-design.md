@@ -1,6 +1,6 @@
 # Koşu uygulaması: ilk sürüm tasarımı
 
-Tarih: 27 Aralık 2026. Durum: onay bekliyor. Uygulamanın adı henüz yok.
+Tarih: 27 Aralık 2026. Durum: onaylandı. Uygulamanın adı henüz yok.
 
 **(Ö)** işaretli kararlar Claude'un önerisidir, konuşmada ayrıca kararlaştırılmadı.
 
